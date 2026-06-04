@@ -1,0 +1,73 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    color: #50352d;
+    background-color: #f7efe3;
+    background-image:
+      radial-gradient(circle at top left, rgba(191, 150, 98, 0.12), transparent 24%),
+      radial-gradient(circle at bottom right, rgba(154, 116, 72, 0.09), transparent 28%),
+      linear-gradient(180deg, #f8f1e5 0%, #f4eadb 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+}
+
+@layer components {
+  .victorian-panel {
+    border-radius: 2rem;
+    border: 1px solid rgba(80, 53, 45, 0.2);
+    background-color: rgba(251, 243, 235, 0.95);
+    box-shadow: 0 25px 70px -28px rgba(51, 33, 23, 0.78);
+    background-image: linear-gradient(180deg, rgba(255, 250, 244, 0.94), rgba(248, 240, 227, 0.96));
+    backdrop-filter: saturate(120%) blur(1px);
+  }
+
+  .victorian-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background-color: #6c1f1a;
+    padding: 0.75rem 1.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #fbf3eb;
+    box-shadow: 0 12px 24px -14px rgba(181, 143, 83, 0.35);
+    transition: background-color 0.2s ease;
+  }
+
+  .victorian-button:hover {
+    background-color: #7c2c23;
+  }
+
+  .victorian-card {
+    border-radius: 1.5rem;
+    border: 1px solid rgba(80, 53, 45, 0.15);
+    background-color: rgba(251, 243, 235, 0.9);
+    padding: 1.5rem;
+    box-shadow: 0 25px 70px -28px rgba(51, 33, 23, 0.78);
+    background-image: linear-gradient(180deg, rgba(255,255,250,0.95), rgba(245,236,217,0.92));
+  }
+
+  .victorian-toast {
+    border-radius: 1.5rem;
+    border: 1px solid rgba(80, 53, 45, 0.2);
+    background-color: rgba(80, 53, 45, 0.95);
+    color: #fbf3eb;
+    box-shadow: 0 25px 70px -28px rgba(51, 33, 23, 0.78);
+  }
+}
