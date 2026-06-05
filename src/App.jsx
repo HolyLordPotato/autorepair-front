@@ -89,7 +89,7 @@ export default function App() {
   return (
     <div className="bg-parchment text-sepia min-h-screen font-serif antialiased relative">
       
-      {/* HEADER & HERO */}
+      {/* HEADER */}
       <header className="p-5 flex justify-between items-center max-w-6xl mx-auto text-sepia">
         <h1 className="text-2xl font-semibold tracking-[0.28em] uppercase text-wine">ACE AUTO</h1>
         <a href="#booking" className="victorian-button">Book Now</a>
