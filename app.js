@@ -45,8 +45,35 @@ bookingForm.addEventListener('submit', event => {
     return;
   }
 
-  showToast('Thanks! Your appointment request has been submitted.');
-  bookingForm.reset();
+  showToast('Submitting your appointment...');
+
+  // Prepare payload for backend
+  const payload = {
+    customer_name: bookingData.name,
+    email: bookingData.email,
+    phone: bookingData.phone,
+    service: bookingData.service,
+    appointment_time: bookingData.date,
+    notes: bookingData.vehicle || null
+  };
+
+  fetch('/api/appointments', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }).then(async res => {
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || `Server returned ${res.status}`);
+    }
+    return res.json();
+  }).then(data => {
+    showToast('Thanks! Your appointment request has been submitted.');
+    bookingForm.reset();
+  }).catch(err => {
+    console.error('Booking failed:', err);
+    showToast('Failed to submit appointment. Please try again.', true);
+  });
 });
 
 // Display a toast notification. Uses a subtle slide-in animation.
