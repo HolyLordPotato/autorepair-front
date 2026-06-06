@@ -9,6 +9,10 @@ const chatMessages = document.getElementById('chatMessages');
 const chatForm = document.getElementById('chatForm');
 const chatInput = document.getElementById('chatInput');
 const chatToggleIcon = document.getElementById('chatToggleIcon');
+const adminSection = document.getElementById('adminSection');
+const loadAppointmentsButton = document.getElementById('loadAppointments');
+const appointmentsTableBody = document.getElementById('appointmentsTableBody');
+const adminStatus = document.getElementById('adminStatus');
 let isChatOpen = false;
 
 // Enable smooth scrolling for internal anchor links.
@@ -45,9 +49,6 @@ bookingForm.addEventListener('submit', event => {
     return;
   }
 
-  showToast('Submitting your appointment...');
-
-  // Prepare payload for backend
   const payload = {
     customer_name: bookingData.name,
     email: bookingData.email,
@@ -59,22 +60,96 @@ bookingForm.addEventListener('submit', event => {
 
   fetch('/api/appointments', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json'
+    },
     body: JSON.stringify(payload)
-  }).then(async res => {
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error || `Server returned ${res.status}`);
+  }).then(async response => {
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error || `Server responded with ${response.status}`);
     }
-    return res.json();
-  }).then(data => {
+    return response.json();
+  }).then(() => {
     showToast('Thanks! Your appointment request has been submitted.');
     bookingForm.reset();
-  }).catch(err => {
-    console.error('Booking failed:', err);
+  }).catch(error => {
+    console.error('Booking request failed:', error);
     showToast('Failed to submit appointment. Please try again.', true);
   });
 });
+
+if (loadAppointmentsButton) {
+  loadAppointmentsButton.addEventListener('click', loadAppointments);
+}
+
+window.addEventListener('hashchange', () => {
+  if (window.location.hash === '#admin') {
+    showAdminSection();
+  }
+});
+
+if (window.location.hash === '#admin') {
+  showAdminSection();
+}
+
+async function loadAppointments() {
+  if (!appointmentsTableBody) return;
+
+  adminStatus.textContent = 'Loading appointments...';
+  adminStatus.classList.remove('text-emerald-400', 'text-amber-400', 'text-rose-400');
+  adminStatus.classList.add('text-slate-300');
+
+  try {
+    const response = await fetch('/api/appointments');
+    if (!response.ok) {
+      throw new Error(`Server returned ${response.status}`);
+    }
+
+    const data = await response.json();
+    renderAppointments(data.appointments || []);
+    adminStatus.textContent = `Loaded ${data.appointments?.length || 0} appointment(s).`;
+    adminStatus.classList.remove('text-slate-300');
+    adminStatus.classList.add('text-emerald-400');
+  } catch (error) {
+    console.error('Failed to load appointments:', error);
+    adminStatus.textContent = 'Unable to load appointments. Check the backend or database connection.';
+    adminStatus.classList.remove('text-slate-300');
+    adminStatus.classList.add('text-rose-400');
+  }
+}
+
+function renderAppointments(appointments) {
+  if (!appointmentsTableBody) return;
+  appointmentsTableBody.innerHTML = '';
+
+  if (!appointments.length) {
+    const row = document.createElement('tr');
+    row.innerHTML = '<td colspan="6" class="px-4 py-4 text-sm text-slate-400">No booked appointments yet.</td>';
+    appointmentsTableBody.appendChild(row);
+    return;
+  }
+
+  appointments.forEach(appointment => {
+    const row = document.createElement('tr');
+    row.className = 'border-t border-slate-800';
+    row.innerHTML = `
+      <td class="px-4 py-4 text-sm text-slate-200">${appointment.customer_name || ''}</td>
+      <td class="px-4 py-4 text-sm text-slate-200">${appointment.email || ''}</td>
+      <td class="px-4 py-4 text-sm text-slate-200">${appointment.phone || ''}</td>
+      <td class="px-4 py-4 text-sm text-slate-200">${appointment.service || ''}</td>
+      <td class="px-4 py-4 text-sm text-slate-200">${new Date(appointment.appointment_time).toLocaleString()}</td>
+      <td class="px-4 py-4 text-sm text-slate-200">${appointment.notes || ''}</td>
+    `;
+    appointmentsTableBody.appendChild(row);
+  });
+}
+
+function showAdminSection() {
+  if (!adminSection) return;
+  adminSection.classList.remove('hidden');
+  loadAppointments();
+}
 
 // Display a toast notification. Uses a subtle slide-in animation.
 function showToast(message, isError = false) {
