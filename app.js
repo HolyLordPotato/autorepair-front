@@ -13,6 +13,7 @@ const adminSection = document.getElementById('adminSection');
 const loadAppointmentsButton = document.getElementById('loadAppointments');
 const appointmentsTableBody = document.getElementById('appointmentsTableBody');
 const adminStatus = document.getElementById('adminStatus');
+const API_BASE = (typeof window !== 'undefined' && window.__API_BASE_URL__) ? window.__API_BASE_URL__ : '';
 let isChatOpen = false;
 
 // Enable smooth scrolling for internal anchor links.
@@ -58,7 +59,7 @@ bookingForm.addEventListener('submit', event => {
     notes: bookingData.vehicle || null
   };
 
-  fetch('/api/appointments', {
+  fetch(`${API_BASE}/api/appointments`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
@@ -101,7 +102,7 @@ async function loadAppointments() {
   adminStatus.classList.add('text-slate-300');
 
   try {
-    const response = await fetch('/api/appointments');
+    const response = await fetch(`${API_BASE}/api/appointments`);
     if (!response.ok) {
       throw new Error(`Server returned ${response.status}`);
     }
@@ -213,7 +214,7 @@ async function sendChatRequest(message) {
   const typingBubble = appendBotMessage('Shop Assistant is typing...', true);
 
   try {
-    const response = await fetch('/api/chat', {
+    const response = await fetch(`${API_BASE}/api/chat`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
